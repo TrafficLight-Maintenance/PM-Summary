@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borang PM Lampu Isyarat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a site supervisor's monthly logbook — direct, practical, Bahasa Melayu.
+   IDEA: the Traffic Signal Inspector Checklist, every item counted across all junctions.
+   PICTURE: the working form; a three-lamp signal head shows progress.
+   COLOUR and TYPE: asphalt band, signal red / amber / green for status only; Barlow + Barlow Condensed.
+   LAYOUT: steps 1-2-3 — pick subcon, mark faults per junction, review item summary and submit. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181b,#eceef0);--mut:light-dark(#5d636b,#9aa1a9);
+--line:light-dark(#e2e4e7,#2a2e33);--panel:light-dark(#f3f4f6,#1a1d21);--asph:#1b1e22;
+--red:light-dark(#c8261b,#ff6b5e);--amb:#f2a900;--grn:#12a150;--blue:light-dark(#1f5fbf,#6ea2f0);
+--warn:light-dark(#fff4d6,#3a2f10);--sel:light-dark(#eaf1fd,#1b2a40);--chip:light-dark(#fde8e6,#3d1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+h3{font-size:20px;margin:0 0 8px}
+.band{padding:clamp(20px,3.4vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--asph);color:#f1f2f3;position:relative;padding-bottom:30px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:4px;background:repeating-linear-gradient(90deg,#f2f2f2 0 38px,transparent 38px 64px);opacity:.55}
+.top{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;gap:16px;align-items:center}
+.sig{width:34px;flex:none}
+.sub{color:#b8bec5;margin:6px 0 0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.ctrl label{font-size:13px;color:#b8bec5;display:block}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=month],input[type=date],input[type=text],input[type=email],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+header input[type=month]{background:#2a2e33;border-color:#3a3f45;color:#fff;color-scheme:dark}
+.tabs{display:flex;background:#2a2e33;border-radius:10px;padding:4px}
+.tabs a{color:#cfd3d8;text-decoration:none;padding:9px 16px;border-radius:7px;font-weight:600;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:#fff;color:#111}
+button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:9px 14px;min-height:44px;font-weight:600}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--grn);color:#fff;border-color:var(--grn)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.step{display:flex;gap:10px;align-items:baseline;margin:26px 0 10px}
+.step i{font-style:normal;font-family:"Barlow Condensed";font-weight:700;background:var(--ink);color:var(--bg);border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;flex:none}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.pk{text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;gap:4px;font-weight:500;min-height:96px}
+.pk b{font-family:"Barlow Condensed";font-size:21px;line-height:1.1}
+.pk.on{border:2px solid var(--ink);background:var(--sel)}
+.pk small{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-radius:5px;color:#fff;margin-right:4px}
+.MBJB{background:#1f5fbf}.MBIP{background:#7a3fb0}.MBPG{background:#0f7f84}.MPKU{background:#b5541b}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--line);vertical-align:1px}
+.dot.d{background:var(--amb)}.dot.s{background:var(--grn)}
+.pbtsw{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+.pbtsw button.on{background:var(--ink);color:var(--bg)}
+.head2{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;margin:18px 0 12px}
+.note{font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{background:var(--bg);padding:12px 14px}
+.stat .num{font-size:30px;line-height:1;display:block}
+.stat span{font-size:14px;color:var(--mut)}
+.bar{height:8px;background:var(--panel);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grn);transition:width .3s}
+.hot .num{color:var(--red)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.tools input[type=search]{flex:1 1 220px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:600;background:var(--panel);white-space:nowrap}
+#jt{min-width:980px}
+#jt td.nm{min-width:200px;max-width:300px;line-height:1.3}
+#jt td.id{font-weight:700;white-space:nowrap}
+#jt tr.bad>td{background:var(--warn)}
+#jt select,#jt input[type=date]{min-height:40px;padding:6px}
+#jt input.c{width:100%;min-width:140px;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;min-width:200px}
+.chip{background:var(--chip);color:var(--red);font-size:13px;font-weight:600;padding:2px 8px;border-radius:12px;white-space:nowrap}
+.ok{color:var(--grn);font-size:14px;font-weight:600}
+.okb{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px;background:var(--bg);white-space:nowrap}
+.okb input{width:20px;height:20px;accent-color:var(--grn)}
+.okb.on{border-color:var(--grn);color:var(--grn);background:light-dark(#e3f6ea,#123322)}
+.ex{min-height:40px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.mute{color:var(--mut);font-size:13px}
+tr.det>td{background:var(--panel);padding:6px 10px 14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px 26px;padding:10px 4px}
+.dgrid h4{margin:0 0 6px;font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:3px}
+.dgrid label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding:3px 0;min-height:38px}
+.dgrid label.ck{justify-content:flex-start;cursor:pointer}
+.dgrid input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none}
+.stp{display:flex;align-items:center;gap:2px;flex:none}
+.stp button{min-height:34px;width:34px;padding:0;font-size:18px;line-height:1}
+.stp input{width:46px;text-align:center;padding:5px 2px;border:1px solid var(--line);border-radius:6px;min-height:34px;background:var(--bg)}
+.stp input.v{border-color:var(--red);color:var(--red);font-weight:700}
+.meas{width:84px;text-align:right;padding:5px 8px;border:1px solid var(--line);border-radius:6px;min-height:34px;background:var(--bg)}
+.loops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:4px}
+.dgrid .loops label{display:grid;justify-content:center;place-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 0;font-size:13px;min-height:44px;cursor:pointer;background:var(--bg)}
+.loops label.dis{opacity:.35}
+.loops label:has(input:checked){background:var(--chip);color:var(--red);border-color:var(--red);font-weight:700}
+.loops input{position:absolute;opacity:0;pointer-events:none}
+.dfoot{display:flex;gap:8px;flex-wrap:wrap;padding:4px}
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.foot label{font-size:14px;color:var(--mut)}
+.foot input{width:100%;max-width:420px}
+.msg{padding:12px 14px;border-radius:10px;background:var(--warn);margin:12px 0;font-size:15px}
+.msg.good{background:light-dark(#e3f6ea,#123322)}
+.msg button,.msg a.btn{margin:8px 8px 0 0}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:8px;background:var(--grn);color:#fff;font-weight:600;text-decoration:none}
+textarea{width:100%;min-height:220px;font-size:14px;margin-top:8px}
+.empty{padding:40px 16px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 22px}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .num{font-size:32px;line-height:1;display:block}
+.kpi span{font-size:14px;color:var(--mut)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sec td{background:var(--panel);font-weight:700;font-size:14px}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+td.z{color:var(--mut)}
+td.hit{color:var(--red);font-weight:700}
+.ids{font-size:13px;color:var(--mut);max-width:420px}
+.st{font-size:13px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.st.s{background:var(--grn);color:#fff}.st.d{background:var(--amb);color:#111}.st.n{background:var(--panel);color:var(--mut)}
+a.lk{color:var(--blue);font-weight:600}
+section+section{margin-top:30px}
+.doc{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg);box-shadow:0 2px 0 var(--line)}
+.dh{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--asph);color:#fff;margin:-18px -18px 0;padding:14px 18px;border-radius:12px 12px 0 0}
+.dh b{font-family:"Barlow Condensed";font-size:20px}.dm{font-size:14px;color:#cfd3d8}.dm b{font-family:inherit;font-size:14px;color:#fff}
+.doc h4{font-size:16px;margin:18px 0 8px}
+.set{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.set input{flex:1 1 260px;max-width:420px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stats .stat:first-child{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.foot{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <div class="brand">
+   <svg class="sig" viewBox="0 0 34 84" aria-hidden="true"><rect x="1" y="1" width="32" height="82" rx="8" fill="#0e1012" stroke="#3a3f45"/><circle id="lr" cx="17" cy="17" r="10" fill="#3b1512"/><circle id="ly" cx="17" cy="42" r="10" fill="#3b3010"/><circle id="lg" cx="17" cy="67" r="10" fill="#0f3320"/></svg>
+   <div>
+    <h1>Borang Preventive Maintenance</h1>
+    <p class="sub">Lampu isyarat · MBJB · MBIP · MBPG · MPKU — ringkasan kerosakan bulanan subkontraktor</p>
+   </div>
+  </div>
+  <div class="ctrl">
+   <div><label for="mon">Bulan laporan</label><input type="month" id="mon"></div>
+   <nav class="tabs" aria-label="Paparan"><a href="#borang" id="tb1" class="on">Borang subkon</a><a href="#ringkasan" id="tb2">Ringkasan</a></nav>
+  </div>
+ </div>
+</header>
+
+<main class="band" style="padding-top:8px">
+ <div class="wrap">
+  <div id="vForm">
+   <div class="step"><i>1</i><h3>Pilih subkontraktor</h3></div>
+   <div class="picker" id="picker"></div>
+   <div id="pbtsw" class="pbtsw"></div>
+   <div id="formArea"></div>
+  </div>
+  <div id="vSum" hidden></div>
+ </div>
+</main>
+
+<script type="application/json" id="jdata">{"arhayu":[{"id":"A45","n":"Persimpangan Jalan Dewata / Jalan Raja Udang","note":""},{"id":"A46","n":"Persimpangan Jalan Larkin Perdana 2/ Jalan Susur Larkin Perdana 3","note":""},{"id":"A55","n":"Persimpangan Jalan Langkasuka / Jalan Dewata","note":""},{"id":"A56","n":"Persimpangan Jalan Langkasuka / Jalan Cenderawasih","note":""},{"id":"A62","n":"Persimpangan Jalan Datin Halimah / Jalan Taruka","note":""},{"id":"A63","n":"Persimpangan Jalan Tampoi / Jalan Datin Halimah","note":""},{"id":"A64","n":"Persimpangan Jalan Tampoi / Jalan Hasil","note":""},{"id":"A65","n":"Persimpangan Jalan Tampoi / Jalan Bayu / Jalan Ungku Mohsin","note":""},{"id":"A66","n":"Persimpangan Jalan Tampoi / Jalan Riang Utama","note":""},{"id":"A67","n":"Persimpangan Jalan Tampoi / Jalan Dewani","note":""},{"id":"A68","n":"Persimpangan Jalan Tampoi / Jalan Sekolah","note":""},{"id":"A70","n":"Persimpangan Jalan bukit Mutiara / Jalan Desa Mutiara 11 / Jalan Firma 3/1","note":""},{"id":"A71","n":"Persimpangan Jalan Persiaran Kempas Baru / Jalan Dataran Utama","note":""},{"id":"A72","n":"Persimpangan Jalan Kempas Lama / Jalan Selatan 7","note":""},{"id":"A73","n":"Persimpangan Jalan Kempas Lama / Jalan Selatan 6 / Persiaran Bukit Kempas","note":""},{"id":"A74","n":"Persimpangan Persiaran Bukit Kempas / Persiaran Selasih / Jalan Persiaran Teratai","note":""},{"id":"A76","n":"Persimpangan Jalan Teratai / Jalan Persiaran Teratai / Jalan Persiaran Tanjung / Jalan Lambak","note":""},{"id":"A78","n":"Persimpangan Jalan Persiaran Tanjung / Persiaran Selasih","note":""},{"id":"A82","n":"Persimpangan Jalan Persiaran Tanjung / Jalan Besar / Jalan Persiaran Permai","note":""},{"id":"A86","n":"Persimpangan Jalan Ledang / Jalan Besar","note":""},{"id":"A88","n":"Persimpangan Jalan Tampoi / Jalan Sri Bahagia 10","note":""},{"id":"A89","n":"Persimpangan Jalan Tampoi / Persiaran Aliff Harmoni 6","note":""},{"id":"A90","n":"Persimpangan Jalan Tampoi / Jalan Tahana","note":""},{"id":"A92","n":"Persimpangan Jalan Tampoi / Jalan Persiaran Tanjung / Jalan Padi Mahsuri","note":""},{"id":"A94","n":"Persimpangan Jalan Tampoi / Jalan Padi Emas 1","note":""},{"id":"A95","n":"Persimpangan Jalan Tampoi / Skudai Highway","note":""},{"id":"A96","n":"Persimpangan Jalan Skudai Lama / Persiaran Pertama","note":""},{"id":"A97","n":"Persimpangan Jalan Segenting / Jalan Mewah Ria 2 / Jalan Besar","note":""},{"id":"A98","n":"Persimpangan Jalan Skudai Kanan / Jalan Padi Malinja / Jalan Padi Mahsuri","note":""},{"id":"A99","n":"Persimpangan Jalan Padi Emas 1 / Jalan Padi Emas","note":""},{"id":"A100","n":"Persimpangan Jalan Padi Mahsuri / Jalan Padi Ria","note":""},{"id":"A102","n":"Persimpangan Jalan Padi Mahsuri / Jalan Padi","note":""},{"id":"A103","n":"Persimpangan Jalan Padi / Jalan Sekoi / Jalan Barli 1","note":""},{"id":"A106","n":"Persimpangan Jalan Padi Murni / Jalan Padi Mahsuri","note":""},{"id":"A107","n":"Persimpangan Jalan Padi Makmur / Jalan Suria Muafakat Utama","note":""},{"id":"A108","n":"Persimpangan Jalan Tun Abdul Razak (Susur 6) / Jalan Tun Abdul Razak ( Susur 7)","note":""},{"id":"A143","n":"Persimpangan Persiaran Bukit Kempas / Jalan Bukit Kempas Utama","note":""},{"id":"A144","n":"Persimpangan Persiaran Bukit Kempas / Jalan Bukit Kempas 1/5","note":""},{"id":"A145","n":"Persimpangan Persiaran Bukit Kempas","note":""},{"id":"A146","n":"Jalan Danga Sutera / Persiaran Pertama","note":""},{"id":"B70","n":"Persimpangan Lebuhraya Pasir Gudang / Jalan Firma","note":""},{"id":"B74","n":"Persimpangan Jalan Dato Onn Utama / Jalan Adda Height","note":""},{"id":"B75","n":"Persimpangan Jalan Dato Onn Utama / Jalan Dato Onn 1","note":""},{"id":"B76","n":"Persimpangan Jalan Dato Onn 1 / Jalan Dato Onn 2 / Jalan Adda Utama","note":""},{"id":"B77","n":"Persimpangan Jalan Dato Onn 2 / Jalan Dato Onn 3","note":""},{"id":"B78","n":"Persimpangan Jalan Dato Onn 2 / Jalan Dato Onn 4","note":""},{"id":"B79","n":"Persimpangan Jalan Dato Onn Utama / Jalan Dato Onn 3","note":""},{"id":"B83","n":"Persimpangan Jalan Kempas Baru / Jalan Setia Tropika Utama","note":""},{"id":"B84","n":"Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika 1","note":""},{"id":"B85","n":"Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika 1/16","note":""},{"id":"B86","n":"Persimpangan Jalan Setia Tropika 1/21 / Jalan Setia Tropika 1/16","note":""},{"id":"B87","n":"Persimpangan Jalan Setia Tropika 1/21 / Laluan Masuk Tropika Welcome Centre","note":""},{"id":"B88","n":"Persimpangan Jalan Setia Tropika Utama / Jalan Setia Tropika","note":""},{"id":"B89","n":"Persimpangan Jalan Setia Tropika Utama / Persiaran Setia Tropika","note":""},{"id":"B90","n":"Persimpangan Jalan Kempas Lama / Jalan Kempas Baru / Jalan Kempas Utama 2","note":""},{"id":"B91","n":"Persimpangan Jalan Kempas Utama 2 / Jalan Kempas Utama 2/5 / Jalan Kempas Utama 2/6","note":""},{"id":"B92","n":"Persimpangan Jalan Kempas Lama / Persiaran Kempas Utama / Jalan Kempas Indah Perdana","note":""},{"id":"B93","n":"Persimpangan Jalan Desa Palma / Jalan Desa Palma 2","note":""},{"id":"C73","n":"Persimpangan Jalan Ekoperniagaan 1/1 / Taman Perindustrian Setia Bussiness Park 2","note":""},{"id":"C74","n":"Persimpangan Jalan Kampung Maju Jaya / Taman Perindustrian Setia Bussiness Park 2","note":""}],"naz":[{"id":"A7","n":"Persimpangan Jalan Ungku Puan / Jalan Trus","note":""},{"id":"A9","n":"Persimpangan Jalan Tun Dr Ismail / Jalan Ayer Molek / Jalan Ibrahim","note":""},{"id":"A11","n":"Persimpangan Jalan Dato Onn / Jalan Belukar / Jalan Ayer Molek","note":""},{"id":"A13","n":"Persimpangan Jalan Ayer Molek / Jalan Yahya Awal / Jalan Seri Lalang","note":""},{"id":"A17","n":"Persimpangan Jalan Yusof Taha / Jalan Yahya Awal","note":""},{"id":"A20","n":"Persimpangan Jalan Yahya Awal / Jalan Tasek Utara / Jalan Ulu Air Molek","note":""},{"id":"A27","n":"Persimpangan Jalan Tun Abdul Razak / Jalan Kebun Teh","note":""},{"id":"A28","n":"Persimpangan Jalan Tun Abdul Razak / Jalan Lingkaran Dalam","note":""},{"id":"A29","n":"Persimpangan Lebuhraya Tebrau / Jalan Lingkaran Dalam","note":""},{"id":"A30","n":"Persimpangan Jalan Dato Sulaiman / Jalan Abad","note":""},{"id":"A32","n":"Persimpangan Jalan Dato Sulaiman / Jalan Seladang","note":""},{"id":"A33","n":"Persimpangan Jalan Dato Sulaiman / Jalan Dato Abdullah Tahir","note":""},{"id":"A34","n":"Persimpangan Jalan Abad / Jalan Dato Jaafar / Jalan Kebun Teh","note":""},{"id":"A35","n":"Persimpangan Jalan Kebun Teh / Jalan Beringin","note":""},{"id":"A47","n":"Jalan Dato Jaafar / Tawakal / Saksama","note":""},{"id":"A48","n":"Persimpangan Jalan Dato Jaafar / Jalan Serantau","note":""},{"id":"A50","n":"Persimpangan Jalan Larkin / Sekolah Kebangsaan Larkin 1","note":""},{"id":"A53","n":"Persimpangan Jalan Garuda / Jalan Murai Gajah / Jalan Garuda 3","note":""},{"id":"A54","n":"Persimpangan Jalan Garuda / Jalan Garuda 2","note":""},{"id":"A59","n":"Persimpangan Jalan Datin Halimah / Jalan Kenyalang","note":""},{"id":"A60","n":"Persimpangan Jalan Datin Halimah / Jalan Cenderawasih","note":""},{"id":"A112","n":"Persimpangan Skduai Highway / Tropicana","note":""},{"id":"A113","n":"Persimpangan Jalan Ismail Sultan / Jalan Danga 2","note":""},{"id":"A115","n":"Persimpangan Jalan Sungai Chat / Jalan Mahmoodiah / Jalan Lingkaran Dalam","note":""},{"id":"A116","n":"Persimpangan Jalan Sungai Chat / Jalan Thompson","note":""},{"id":"A122","n":"Persimpangan Lebuhraya Tebrau / Jalan Kuning / Jalan Harimau","note":""},{"id":"A123","n":"Persimpangan Lebuhraya Tebrau / Jalan Serampang","note":""},{"id":"A124","n":"Persimpangan Lebuhraya Tebrau / Jalan Dato Sulaiman / Jalan Keris","note":""},{"id":"A125","n":"Persimpangan Lebuhraya Tebrau / Jalan Sutera","note":""},{"id":"A126","n":"Persimpangan Lebuhraya Tebrau / Jalan Bakar Batu","note":""},{"id":"A127","n":"Persimpangan Lebuhraya Tebrau / Jalan Kebun Teh","note":""},{"id":"A128","n":"Persimpangan Lebuhraya Tebrau / Jalan Suria Utama / Jalan Bunga Ros","note":""},{"id":"A142","n":"Persimpangan Jalan Tun Abdul Razak (Susur 5) / Jalan Sentosa","note":""}],"kemajuan":[{"id":"B1","n":"Persimpangan Jalan Storey / Jalan Bukit Chagar / Jalan Ungku Aziz / Lorong 2","note":"pemaju"},{"id":"B2","n":"Persimpangan Jalan Bukit Chagar / Jalan Tengku Azizah","note":""},{"id":"B3","n":"Persimpangan Jalan Serampang / Jalan Sri Pelangi / Jalan Cokmar","note":""},{"id":"B4","n":"Persimpangan Jalan Serampang / Jalan Kuning / Jalan Rentaka","note":""},{"id":"B5","n":"Persimpangan Jalan Sri Pelangi / Jalan Kuning","note":""},{"id":"B6","n":"Persimpangan Jalan Kuning / Jalan Biru","note":""},{"id":"B7","n":"Persimpangan Jalan Keris / Jalan Tombak","note":""},{"id":"B16","n":"Persimpangan Jalan Ibrahim Sultan / Jalan Lingkaran Dalam","note":"pemaju"},{"id":"B17","n":"Persimpangan Jalan Ibrahim Sultan / Jalan Stulang Laut","note":""},{"id":"B24","n":"Persimpangan Jalan Bayu Puteri 2 / Pintu Masuk Botanika","note":""},{"id":"B25","n":"Persimpangan Jalan Tanjung Puteri / Jalan Ibrahim","note":"pemaju"},{"id":"B27","n":"Persimpangan Jalan Lingkaran Dalam / Pintu Masuk CIQ 1","note":""},{"id":"B28","n":"Persimpangan Jalan Lingkaran Dalam / Pintu Masuk CIQ 2","note":""},{"id":"B30","n":"Persimpangan Jalan Stulang Darat / Jalan Stulang Laut","note":""},{"id":"B31","n":"Persimpangan Jalan Serampang / Jalan Pasir Pelangi","note":""},{"id":"B32","n":"Persimpangan Jalan Pasir Pelangi / Pintu Masuk Padang Polo","note":""},{"id":"B33","n":"Persimpangan Jalan Sultanah Aminah / Jalan Pasir Pelangi","note":""},{"id":"B34","n":"Persimpangan Jalan Pasir Pelangi / Jalan Bakar Batu / Jalan Permas Jaya","note":""},{"id":"B35","n":"Persimpangan Persiaran Southkey 1 / Jalan Bakar Batu","note":""},{"id":"B36","n":"Persimpangan Jalan Bakar Batu / Southkey","note":""},{"id":"B37","n":"Persimpangan Jalan Mutiara Emas Utama / Jalan Harmonium 24","note":""},{"id":"B39","n":"Persimpangan Jalan Mutiara Emas Utama / Jalan Mutiara Emas 3","note":""},{"id":"B40","n":"Persimpangan Jalan Mutiara Emas Utama / Jalan Mutiara Emas 8","note":""},{"id":"B41","n":"Persimpangan Jalan Mutiara Emas 8 / Pintu Masuk Midori Green","note":""},{"id":"B42","n":"Persimpangan Jalan Mutiara Emas Puteh / Jalan Mutiara Emas 10 / Jalan Austin Perdana 2/1","note":""},{"id":"B43","n":"Persimpangan Persiaran Jaya Putra /Jalan Setia 10","note":""},{"id":"B44","n":"Persimpangan Jalan Setia 10 / Jalan Setia 12/5","note":""},{"id":"B46","n":"Persimpangan Jalan Daya / Jalan Setia 2","note":""},{"id":"B47","n":"Persimpangan Jalan Daya / Jalan Setia 1","note":""},{"id":"B48","n":"Persimpangan Jalan Daya / Jalan Eco Cascadia 6 / Persiaran Eco Cascadia / Persiaran Jaya Putra 1","note":""},{"id":"B49","n":"Persimpangan Jalan Daya / Jalan Nibong 17 / Jalan Pinang 51","note":""},{"id":"C36","n":"Persimpangan Jalan Harmonium / Jalan Harmonium 23/5 / Persiaran Toppen","note":""},{"id":"C37","n":"Persimpangan Persiaran Bandar Desa Tebrau / Jalan Pandan","note":""},{"id":"C38","n":"Persimpangan Jalan Harmonium 24 / Jalan Desa Tebrau / Persiaran Desa Tebrau","note":""},{"id":"C41","n":"Persimpangan Jalan Harmonium / Jalan Harmonium 8","note":""},{"id":"C42","n":"Persimpangan Persiaran Pelangi Indah / Jalan Kota Tinggi","note":""},{"id":"C43","n":"Persimpangan Persiaran Pelangi Indah / Jalan Gaya","note":""},{"id":"C44","n":"Persimpangan Persiaran Pelangi Indah / Jalan Gaya 24","note":""},{"id":"C45","n":"Persimpangan Persiaran Pelangi Indah / Jalan Ayu","note":""},{"id":"C46","n":"Persimpangan Persiaran Pelangi Indah / Jalan Pesona","note":""},{"id":"C47","n":"Persimpangan Jalan Pesona / Jalan Ayu 22","note":""},{"id":"C48","n":"Persimpangan Jalan Ayu 17 / Jalan Ayu 22 / Jalan Ayu 16","note":""},{"id":"C51","n":"Persimpangan Jalan Puteri / Jalan Badik 14","note":""},{"id":"C52","n":"Persimpangan Jalan Puteri / Jalan Badik 30","note":""},{"id":"C53","n":"Persimpangan Jalan Puteri / Jalan Beladau 32","note":""},{"id":"C54","n":"Persimpangan Jalan Sungai Tiram / Jalan Kempas / Jalan Resam","note":""},{"id":"C55","n":"Persimpangan Jalan Sungai Tiram / Jalan Ledang","note":""},{"id":"C57","n":"Persimpangan Jalan Ledang / Jalan Banang 2 / Jalan Seri Panti","note":""},{"id":"C58","n":"Persimpangan Jalan Kota Tinggi / Persiaran Bandar Cemerlang","note":""},{"id":"C59","n":"Persimpangan Persiaran Bandar Cemerlang / Jalan Bandar Cemerlang 3","note":""},{"id":"C60","n":"Persimpangan Persiaran Bandar Cemerlang / Jalan Bandar Cemerlang 2","note":""},{"id":"C61","n":"Persimpangan Jalan Tiram 1 / Jalan Kota Tinggi","note":""},{"id":"C62","n":"Persimpangan Jalan Sungai Tiram / Jalan Kota Tinggi","note":""},{"id":"C64","n":"Persimpangan Jalan Kota Tinggi / Jalan Cemerlang","note":""},{"id":"C65","n":"Persimpangan Jalan Cemerlang / Jalan Johar","note":""},{"id":"C66","n":"Persimpangan Jalan Cemerlang / Persiaran Cemerlang","note":""},{"id":"C68","n":"Persimpangan Jalan Lebuh Cemerlang / Jalan Kenanga","note":""},{"id":"C70","n":"Persimpangan Jalan Ehsan Jaya / Jalan Kemuning","note":""},{"id":"C71","n":"Persimpangan Jalan Desa Jaya / Jalan Lembah / Jalan Danau","note":""},{"id":"C72","n":"Persimpangan Jalan Desa Jaya / Jalan Danau 32","note":""}],"nazham":[{"id":"A38","n":"Persimpangan Jalan Murni 8 / Jalan Suria Utama","note":""},{"id":"A40","n":"Persimpangan Jalan Stulang Baharu / Jalan Rahmat","note":""},{"id":"A41","n":"Persimpangan Jalan Merdeka / Jalan Masjid / Jalan Rahmat / Lorong Berlian","note":""},{"id":"A69","n":"Persimpangan Persisiran Sri Purnama / Jalan Kangkar Tebrau / Jalan Sri Purnama 6","note":""},{"id":"A129","n":"Persimpangan Lebuhraya Tebrau / Jalan Utama","note":""},{"id":"B50","n":"Persimpangan Jalan Daya / Jalan Daya 2","note":""},{"id":"B51","n":"Persimpangan Jalan Daya 2 / Jalan Nipah / Jalan Rumbia 39","note":""},{"id":"B52","n":"Persimpangan Jalan Daya / Jalan Daya 1","note":""},{"id":"B53","n":"Persimpangan Jalan Kangkar Tebrau / Apartment KSL","note":""},{"id":"B54","n":"Persimpangan Jalan Kangkar Tebrau / Jalan Daya","note":""},{"id":"B55","n":"Persimpangan Jalan Daya / Jalan Bertam 23","note":""},{"id":"B56","n":"Persimpangan Jalan Bertam 23 / Jalan Kencana Emas 2 / Jalan Mutiara Emas Putih","note":""},{"id":"B57","n":"Persimpangan Lebuhraya Pasir Gudang / Jalan Bertam 23","note":""},{"id":"B58","n":"Persimpangan Jalan Mutiara Emas Putih / Jalan Tiong Emas","note":""},{"id":"B59","n":"Persimpangan Jalan Mutiara Emas Putih / Jalan Mutiara Emas 7 / Jalan Mutiara Emas 6/6","note":""},{"id":"B68","n":"Persimpangan Jalan Firma 2 / Jalan Firma 3","note":""},{"id":"B69","n":"Persimpangan Jalan Firma 2 / Jalan Firma 3","note":""},{"id":"B72","n":"Persimpangan Jalan bukit Mutiara / Jalan Desa Mutiara 11 / Jalan Firma 3/1","note":""},{"id":"B73","n":"Persimpangan Jalan Bukit Mutiara / Jalan Bukit Mutiara 2","note":""},{"id":"B80","n":"Persimpangan Jalan Adda Utama / Jalan Adda 1","note":""},{"id":"B81","n":"Persimpangan Jalan Adda Utama / Jalan Adda 3","note":""},{"id":"B94","n":"Persimpangan Jalan Pandan / Jalan Masai Baru","note":""},{"id":"B95","n":"Persimpangan Jalan Pandan / Lebuhraya Pasir Gudang","note":""},{"id":"B97","n":"Persimpangan Jalan Permas Utara / Lebuhraya JB East Coast","note":""},{"id":"B98","n":"Persimpangan Jalan Permas Utara / Jalan Permas 4","note":""},{"id":"B99","n":"Persimpangan Jalan Permas Utara / Jalan Permas 7","note":""},{"id":"B100","n":"Persimpangan Jalan Permas 9/3 / Jalan Permas 9/5","note":""},{"id":"B106","n":"Persimpangan Jalan Kota / Lebuhraya JB East Coast","note":""},{"id":"B107","n":"Persimpangan Jalan Kota / Jalan Mersawa 16 / Jalan Jelatang 27","note":""},{"id":"B108","n":"Jalan Tanjung Senibong 1 / Persiaran Tanjung Senibong","note":""},{"id":"B111","n":"Persimpangan Jalan Kempas / Jalan Jelatang 14","note":""},{"id":"B113","n":"Persimpangan Jalan Kota / Jalan Penaga 12 / Jalan Cenderai","note":""},{"id":"B114","n":"Persimpangan Jalan Kota / Jalan Pengga 1 / Jalan Bayan","note":""},{"id":"B116","n":"Persimpangan Jalan Bayan / Jalan Bayan 31 / Jalan Bayan 17","note":""},{"id":"B117","n":"Persimpangan Jalan Bayan / Jalan Cenderai 19 / Jalan Bayan 38","note":""},{"id":"C3","n":"Persimpangan Jalan Masai Lama / Jalan Rotan Lumpit","note":""},{"id":"C4","n":"Persimpangan Jalan Masai Lama / Jalan Permas Utara","note":""},{"id":"C5","n":"Persimpangan Jalan Masai Lama (Berhadapan Giant Plentong)","note":""},{"id":"C6","n":"Persimpangan Jalan Masai Lama / Jalan Johro Jaya","note":""},{"id":"C7","n":"Persimpangan Jalan Johor Jaya / Jalan Dedap 1","note":""},{"id":"C8","n":"Persimpangan Jalan Johor Jaya / Jalan Teratai 9","note":""},{"id":"C11","n":"Persimpangan Jalan Johor Jaya / Jalan Dedap 10","note":""},{"id":"C12","n":"Persimpangan Jalan Johor Jaya / Jalan Anggerik 21","note":""},{"id":"C13","n":"Persimpangan Jalan Johor Jaya / Jalan Dedap 1","note":""},{"id":"C14","n":"Persimpangan Jalan Dedap 1 / Jalan Dedap 4","note":""},{"id":"C15","n":"Persimpangan Jalan Dedap 1 / Jalan Bakawali","note":""},{"id":"C16","n":"Persimpangan Jalan Dedap 1 / Jalan Rosmerah Utama","note":""},{"id":"C17","n":"Persimpangan Jalan Dedap 1 / Jalan Dedap 10","note":""},{"id":"C20","n":"Persimpangan Jalan Masai Baru / Jalan Molek 1 / Jalan Rosmerah 1/1","note":""},{"id":"C21","n":"Persimpangan Jalan Masai baru / Persiaran Molek Utama / Jalan Rosmerah Utama","note":""},{"id":"C22","n":"Persimpangan Jalan Rosmerah / Jalan Rosmerah Besar","note":""},{"id":"C25","n":"Persimpangan Persiaran Molek Utama / Jalan Persiaran Molek / Jalan Molek 1/11","note":""},{"id":"C26","n":"Persimpangan Persiaran Molek Utama / Jalan Persiaran Molek","note":""},{"id":"C27","n":"Persimpangan Jalan Persiaran Molek / Jalan Molek 2 / Jalan Molek 2/36","note":""},{"id":"C28","n":"Persimpangan Persiaran Bumi Hijau / Persiaran Ponderosa Utama / Persiaran Molek Utama","note":""},{"id":"C29","n":"Persimpangan Jalan Ponderosa Utama","note":""},{"id":"C30","n":"Persimpangan Persiaran Bumi Hijau / Perumahan Molek RIA","note":""},{"id":"C31","n":"Persimpangan Jalan Masai Baru / Jalan Rosmerah 4","note":""},{"id":"C34","n":"Jalan Masai baru / Jalan Masai lama","note":""},{"id":"C35","n":"Persimpangan Jalan Masai Lama / Lebuhraya Pasir Gudang","note":""}],"nrs":[{"id":"A23","n":"PERSIMPANGAN JALAN PASIR PUTIH / JALAN PEKELILING"},{"id":"A32","n":"PERSIMPANGAN JALAN PEKELILING/JALAN KELISA"},{"id":"A34","n":"PERSIMPANGAN PEKELILING / TAMAN TG. PUTERI RESORT"},{"id":"A27","n":"PERSIMPANGAN JALAN PEKELILING / JALAN KAMPUNG PASIR PUTIH"},{"id":"A26","n":"PERSIMPANGAN JALAN PEKELILING / JALAN SUASA"},{"id":"A6","n":"PERSIMPANGAN JALAN BESAR / JALAN PEKELILING"},{"id":"A25","n":"PERSIMPANGAN JALAN PEKELILING / JALAN JOHOR PORT"},{"id":"A30","n":"PERSIMPANGAN JALAN PEKELILING / JALAN TEMBAGA 4 ( TITAN )"},{"id":"A24","n":"PERSIMPANGAN JALAN PEKELILING / MMHE"},{"id":"A5","n":"PERSIMPANGAN JALAN BESAR / JALAN GANGSA"},{"id":"A17","n":"PERSIMPANGAN PASIR GUDANG / JALAN BESI"},{"id":"A11","n":"PERSIMPANGAN JALAN BANDAR / JALAN EMAS"},{"id":"A7","n":"PERSIMPANGAN JALAN MESJID / JALAN PASIR GUDANG"},{"id":"A33","n":"PERSIMPANGAN JALAN MESJID/JALAN MAWAR BIRU ( LAMAN XTREM )"},{"id":"A8","n":"PERSIMPANGAN JALAN MESJID / JALAN MAWAR"},{"id":"A3","n":"PERSIMPANGAN JALAN BESAR / JALAN MESJID"},{"id":"A9","n":"PERSIMPANGAN JALAN MESJID / JALAN LITAR / PERSIARAN DAHLIA 1"},{"id":"B30","n":"PERSIMPANGAN PERSIARAN DAHLIA / SEMERBAK"},{"id":"B16","n":"PERSIMPANGAN PERSIARAN DAHLIA / JALAN DAHLIA 2"},{"id":"B17","n":"PERSIMPANGAN JALAN DAHLIA 2 / JALAN DAHLIA 3"},{"id":"B13","n":"PERSIMPANGAN JALAN MASAI LAMA / JALAN SURIA 64"},{"id":"B18","n":"PERSIMPANGAN JALAN KONG KONG / JALAN DAHLIA 2"},{"id":"B20","n":"PERSIMPANGAN JALAN KONG KONG / JALAN PERSIARAN SCIENTEX"},{"id":"B21","n":"PERSIMPANGAN JALAN KONG KONG / JALAN CENDANA"},{"id":"B25","n":"PERSIMPANGAN PERSIARAN NUSA DAMAI / JALAN DAMAI UTAMA"},{"id":"B24","n":"PERSIMPANGAN PERSIARAN SCIENTEX / PERSIARAN NUSA DAMAI"},{"id":"B34","n":"PERSIMPANGAN JALAN PERSIARAN SCIENTEX / PERSIARAN SCIENTEX 2"},{"id":"B22","n":"PERSIMPANGAN JALAN KONG KONG / PERSIARAN KOTA MASAI"},{"id":"B23","n":"PERSIMPANGAN JALAN KONG KONG / JALAN POLITEKNIK"},{"id":"B36","n":"PERSIMPANGAN KAMPUNG KOPOK"},{"id":"B31","n":"PERSIMPANGAN JALAN ROS / JALAN KONG KONG ( HALAL HUB )"},{"id":"B32","n":"PERSIMPANGAN JALAN ANGGERIK / JALAN KONG KONG"},{"id":"A12","n":"PERSIMPANGAN JALAN MAWAR BIRU / JALAN BANDAR"}],"mbip":[{"id":"A1","n":"Jalan Selatan 7 / Jalan Impian Emas 8 / Jalan Selatan 10","z":"Zon A"},{"id":"A2","n":"Persiaran Impian Emas / Jalan Selatan 7 / Persisiran Impian Emas","z":"Zon A"},{"id":"A3","n":"Persiaran Impian Emas / Jalan Impian Emas Susur 1","z":"Zon A"},{"id":"A5","n":"Jalan Bukit Impian / Jalan Persiaran Senai Airport City / Jalan Impian Ikonik Utama","z":"Zon A"},{"id":"A7","n":"Persisiran Impian Emas / Persiaran Seri Impian / Jalan Impian Emas 1","z":"Zon A"},{"id":"A8","n":"Persisiran Impian Emas / Jalan Impian Emas 17 / Jalan Impian Emas 66","z":"Zon A"},{"id":"A9","n":"Persiaran Impian Emas / Persisiran Impian Emas (Depan Tapak Semaian)","z":"Zon A"},{"id":"A12","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Tun Teja / Jalan Ronggeng 4","z":"Zon A"},{"id":"A13","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Perwira 16 / Jalan Ronggeng 28","z":"Zon A"},{"id":"A14","n":"Jalan Perwira 16/ Jalan Hang Tuah (Arked MBIP)","z":"Zon A"},{"id":"A15","n":"Jalan Perwira 16/ Jalan Perwira 17/ Jalan Nakhoda 2","z":"Zon A"},{"id":"A16","n":"Jalan Tun Aminah/ Jalan Perwira 16/ Jalan Perwira 18 (Stadium mini TUTA)","z":"Zon A"},{"id":"A17","n":"Jalan Tun Aminah/ Jalan Tun Teja/ Jalan Laksamana","z":"Zon A"},{"id":"A18","n":"Jalan Tun Aminah/ Jalan Tun Fatimah (Plaza Tasek TUTA)","z":"Zon A"},{"id":"A19","n":"Persiaran Impian Emas / Jalan Bukit Impian","z":"Zon A"},{"id":"A019","n":"Jalan Tun Fatimah/ Jalan Pendekar 1/ Jalan Nakhoda 12 (Shenheng)","z":"Zon A"},{"id":"A20","n":"Jalan Tun Fatimah/ Jalan Hulubalang 1/ Jalan Sutera Pulai 2/1","z":"Zon A"},{"id":"A21","n":"Jalan Hulubalang 1/ Pendekar 1/ Jalan Perkasa 1/ Jalan Perkasa 22","z":"Zon A"},{"id":"A28","n":"Persisiran Sutera Danga / Jalan Persisiran Sutera Danga 1 / Jalan Sutera Ros 12/1","z":"Zon A"},{"id":"B1","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Persiaran Jasa 11","z":"Zon B"},{"id":"B10","n":"Jalan Persiaran Jaya/ Jalan Masuk Hutan Bandar MBIP","z":"Zon B"},{"id":"B11","n":"Jalan Persiaran Jaya 1/ Jalan Jaya 1 (Mydin)","z":"Zon B"},{"id":"B12","n":"Jalan Persiaran Jaya 1/ Jalan Jaya 1 (Lotus)","z":"Zon B"},{"id":"B13","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Persiaran Mutiara Mas / Jalan Seri Orkid","z":"Zon B"},{"id":"B14","n":"Jalan Gelang Patah-Skudai, J4 / Persiaran Utama","z":"Zon B"},{"id":"B38","n":"Jalan Gelang Patah-Skudai, J4 / Persiaran Abadi 1 / Persiaran Bestari 1","z":"Zon B"},{"id":"B39","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Dato Yunus Utama","z":"Zon B"},{"id":"B40","n":"Jalan Gelang Patah-Skudai, J4 / Persiaran Bestari 3 / Jalan Bestari 95","z":"Zon B"},{"id":"B45","n":"Jalan Gelang Patah Lima Kedai/ Pintu Masuk A Stadium Ibrahim","z":"Zon B"},{"id":"D1","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Prisma Utama","z":"Zon D"},{"id":"D2","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Sentral Utama","z":"Zon D"},{"id":"D4","n":"Jalan Gelang Patah-Skudai, J4 / Lebuhraya Nusajaya","z":"Zon D"},{"id":"D5","n":"Jalan Gelang Patah-Skudai, J4 / Persiaran Nusa Perintis","z":"Zon D"},{"id":"D7","n":"Jalan Gelang Patah-Skudai, J4 / Jalan Gelang Patah-Ulu Choh, J7 / Terminal Gelang Patah","z":"Zon D"},{"id":"E1","n":"J2- Lebuh Medini Utara / Lebuh Medini Utama","z":"Zon E"},{"id":"E2","n":"J3- Lebuh Medini Utara / Persiaran Medini 3","z":"Zon E"},{"id":"E3","n":"J4- Lebuh Medini Utara / Persiaran Medini Utara 1 / Persiaran Medini Utara 2","z":"Zon E"},{"id":"E4","n":"J5- Lebuh Medini Utara / Persiaran Medini Utara 2 / Persiaran Medini Utara 3","z":"Zon E"},{"id":"E5","n":"J8- Lebuh Medini Utama / Jalan Medini Utara 2 / Persiaran Medini Utara 1","z":"Zon E"},{"id":"E6","n":"J9- Persiaran Medini Utara 1 / Jalan Medini Utara 4","z":"Zon E"},{"id":"E7","n":"J10- Persiaran Medini 3 / Persiaran Medini Utara 1","z":"Zon E"},{"id":"E8","n":"J11- Lebuh Medini Utama / Jalan Legoland","z":"Zon E"},{"id":"E9","n":"J12- Persiaran Medini 3 / Persiaran Medini Utara 3","z":"Zon E"},{"id":"E10","n":"J13- Persiaran Kota Iskandar / Lebuh Medini Utama","z":"Zon E"},{"id":"E11","n":"J14- Persiaran Kota Iskandar / Persiaran Medini 3","z":"Zon E"},{"id":"E12","n":"J15- Jalan Medini Sentral 2 / Jalan Medini Sentral 3 / Persiaran Medini Sentral 1","z":"Zon E"},{"id":"E13","n":"J17- Persiaran Medini Sentral 1 / Persiaran Medini Sentral 2","z":"Zon E"},{"id":"E14","n":"J18- Lebuh Medini Utama / Persiaran Medini Sentral 2","z":"Zon E"},{"id":"E15","n":"J19- Persiaran Medini 3 / Persiaran Medini Sentral 2","z":"Zon E"},{"id":"E16","n":"J22- Persiaran Medini Sentral 3 / Persiaran Medini Sentral 1","z":"Zon E"},{"id":"E17","n":"J23- Lebuh Medini Utama / Persiaran Medini Sentral 3","z":"Zon E"},{"id":"E18","n":"J24- Persiaran Medini 3 / Persiaran Medini Sentral 3","z":"Zon E"},{"id":"E19","n":"J16- Persiaran Medini 2 / Persiaran Medini Sentral 2","z":"Zon E"},{"id":"E20","n":"J20- Persiaran Medini 2 / Persiaran Medini Sentral / Persiaran Medini Sentral 5","z":"Zon E"},{"id":"E21","n":"J21- Persiaran Medini 2 / Persiaran Medini Sentral 3 / Persiaran Medini Sentral 4","z":"Zon E"},{"id":"E22","n":"J25- Persiaran Medini Sentral 5 / Persiaran Medini Sentral 6","z":"Zon E"},{"id":"E23","n":"J26- Persiaran Medini Sentral 5 / Persiaran Medini Sentral 4","z":"Zon E"},{"id":"E24","n":"J27- Persiaran Medini Sentral 4 / Persiaran Medini Sentral 6","z":"Zon E"},{"id":"E25","n":"J28- Persiaran Medini Sentral 15 / Persiaran Medini Sentral 6","z":"Zon E"},{"id":"E26","n":"J29- Persiaran Medini 2 / Persiaran Medini 4","z":"Zon E"},{"id":"E27","n":"J30- Lebuh Medini Utama / Persiaran Medini 4","z":"Zon E"},{"id":"E28","n":"J31- Persiaran Medini 3 / Persiaran Medini 4","z":"Zon E"},{"id":"E29","n":"J32- Persiaran Medini 2 / Persiaran Medini Sentral 7 / Persiaran Medini Sentral 6","z":"Zon E"},{"id":"E30","n":"J33- Lebuh Medini Utama / Persiaran Medini Sentral 7","z":"Zon E"},{"id":"E31","n":"J34- Persiaran Medini 3 / Persiaran Medini Sentral 7","z":"Zon E"},{"id":"E32","n":"J35- Persiaran Medini 2 / Persiaran Medini Sentral 5 / Persiaran Medini Sentral 8","z":"Zon E"},{"id":"E33","n":"J36- Lebuh Medini Utama / Persiaran Medini Sentral 8","z":"Zon E"},{"id":"E34","n":"J37- Persiaran Medini 2 / Persiaran Medini 5","z":"Zon E"},{"id":"E35","n":"J38- Lebuh Medini Utama / Persiaran Medini 5","z":"Zon E"},{"id":"E36","n":"J39- Persiaran Medini 3 / Persiaran Medini 5","z":"Zon E"},{"id":"E37","n":"J50- Persiaran Medini 3 / Jalan Medini Selatan 7","z":"Zon E"},{"id":"E38","n":"JAA2- Persiaran Medini 3 / Jalan Medini Selatan 10","z":"Zon E"},{"id":"E39","n":"J41- Jalan Medini Selatan 2 / Jalan Medini Selatan 6 / Jalan Medini Selatan 3","z":"Zon E"},{"id":"JB5","n":"JB5- Persiaran Medini Sentral 2 / Jalan Medini Sentral 2/1 / Jalan Medini Sentral 2/2 Jalan","z":"Zon E"}],"mpku":[{"id":"260T","n":"Taman Scientex Senai (Desa Idaman)"},{"id":"269T","n":"Taman Pulai Emas"},{"id":"272T","n":"Taman Putri (Lagenda Putra)"},{"id":"273T","n":"Jalan Lapangan Terbang (Econsave Senai)"},{"id":"274T","n":"Jalan Seelong/Taman Senai Baru"},{"id":"275T","n":"Jalan Lengkongan (Rumah Kelab)"},{"id":"276T","n":"Taman Putri (Taman Gunung Pulai)"},{"id":"277T","n":"Jalan Besar Tol Sedenak"},{"id":"296T","n":"Persiaran Putra (Palm Villa Gate A)"},{"id":"297T","n":"Jalan Ismail (Pasaraya Titah)"},{"id":"324T","n":"Jalan Lebuh Putra 1/Jalan Merbuk (Petronas) Bandar Putra"},{"id":"335T","n":"Taman Makmur"},{"id":"352T","n":"Jalan Air Hitam (Taman Tropika)"},{"id":"353T","n":"Persiran SAC"},{"id":"360T","n":"Persimpangan Jalan Besar/Jalan Scientex, Taman Scientex Kulai"},{"id":"361T","n":"Jalan Alor Bukit/Persiaran Sri Putri Utama"},{"id":"PT001K","n":"Jalan Saleng (Masjid Saleng)"},{"id":"PT002K","n":"Jalan Cermai (Klinik Githa-FT1)"},{"id":"PT003K","n":"Jalan Sisiran Indahpura (MCD-FT1)"},{"id":"PT004K","n":"Interchange BP-IP"},{"id":"PT005K","n":"Jalan Iris (Shell-FT1)"},{"id":"PT006K","n":"Jalan Rumah Pangsa (FT1)"},{"id":"PT008K","n":"Jalan Ismail (Cowboy)"},{"id":"PT009K","n":"Jalan Lengkongan (RTC-FT1)"},{"id":"PT010K","n":"Taman Wedo"},{"id":"301T","n":"Interchange Pulai Jaya"},{"id":"259T","n":"Jalan Kulai Sedenak"},{"id":"386T","n":"Jalan Jumbo/Jalan Aiport Senai"},{"id":"351T","n":"Taman Impiana"},{"id":"356T","n":"Jalan Gemas - Johor Bahru (Jalan Kulai-Kota, MPKu-FT1)"},{"id":"376T","n":"Kulai Station Bechar"}]}</script>
+<script>
+{
+const J=JSON.parse(document.getElementById('jdata').textContent);
+const SUB=[
+ {k:'kemajuan',n:'Kemajuan Utama',l:{MBJB:'kemajuan'}},
+ {k:'nazham',n:'Nazham Electrical',l:{MBJB:'nazham'}},
+ {k:'naz',n:'Naz Teras Bina',l:{MBJB:'naz'}},
+ {k:'arhayu',n:'Arhayu',l:{MBJB:'arhayu'}},
+ {k:'nrs',n:'NRS Cahaya',l:{MBPG:'nrs'}},
+ {k:'cahaya',n:'Cahaya Dimaju',l:{MBIP:'mbip',MPKU:'mpku'}}];
+const PBTN={MBJB:'Majlis Bandaraya Johor Bahru',MBIP:'Majlis Bandaraya Iskandar Puteri',MBPG:'Majlis Bandaraya Pasir Gudang',MPKU:'Majlis Perbandaran Kulai'};
+/* Every item of the Traffic Signal Inspector Checklist. k: chk = rosak yes/no, num = units rosak, loop = loop numbers rosak */
+const SEC=[
+ {t:'1. Kabinet Kontroler',k:'chk',g:'kb',it:[['k1','Body Controller'],['k2','Exhaust Fan'],['k3','Phase Module'],['k4','CGM Card'],['k5','BIU Input / Output'],['k6','Timer Relay / Flashing Relay'],['k7','SSR Relay'],['k8','Lamp'],['k9','EDR 24/12 VAC/DC'],['k10','UPS Battery'],['k11','Service Door'],['k12','Modem 4G/5G']]},
+ {t:'2. Pejalan Kaki',k:'num',g:'pk',it:[['p1','Push Button'],['p2','PIM (Pedestrian Indicator Module)']]},
+ {t:'3. Aspect Housing & LED',k:'num',it:[['a1','200/300 mm Pedestrian LED','led'],['a2','Aspect 1 x 300 mm (Housing)','hs'],['a3','Aspect 2 x 300 mm (Housing)','hs'],['a4','Aspect 3 x 300 mm (Housing)','hs'],['a5','200/300 mm U-Turn LED','led'],['a6','300 mm Arrow LED Merah','led'],['a7','300 mm Arrow LED Kuning','led'],['a8','300 mm Arrow LED Hijau','led'],['a9','300 mm Full Moon LED Merah','led'],['a10','300 mm Full Moon LED Kuning','led'],['a11','300 mm Full Moon LED Hijau','led']]},
+ {t:'4. Loop Detector',k:'loop',g:'lp',it:[['lp','Loop detector rosak']]},
+ {t:'5. Lain-lain di tapak',k:'num',g:'tg',it:[['t1','Tiang rosak / senget / dilanggar'],['t2','Kabel rosak / dicuri'],['t3','Lain-lain kerosakan (nyatakan dalam catatan)']]}];
+const ITEMS=[];SEC.forEach(s=>s.it.forEach(([id,n,g])=>ITEMS.push({id,n,k:s.k,s:s.t,g:g||s.g})));
+const IT=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const GRP=[['led','LED rosak'],['hs','Housing rosak'],['lp','Loop rosak'],['kb','Kabinet rosak'],['pk','Pejalan kaki rosak'],['tg','Tiang / lain-lain']];
+const BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const st={view:'borang',sub:null,pbt:null,month:now.getFullYear()+'-'+pad(now.getMonth()+1),q:'',filt:'all',open:new Set()};
+let ready=false,db=null,user=null,canWrite=null,local=false,unsub=null,unsubCfg=null,monthDocs={},cfg={},cur=null,dirty=false,saving=false,saveT=null,loadT=null,synced=false;
+const monLabel=m=>{const[y,mm]=m.split('-');return BLN[+mm-1]+' '+y};
+const subOf=k=>SUB.find(s=>s.k===k);
+const listFor=(k,p)=>J[subOf(k).l[p]]||[];
+const key=(m,k,p)=>m+'_'+k+'_'+p;
+const blank=()=>({month:st.month,subcon:st.sub,pbt:st.pbt,rows:{},by:'',submitted:false,submittedAt:null,updatedAt:null});
+
+/* ---------- counting ---------- */
+function units(r,i){const f=(r&&r.f)||{};if(i.k==='chk')return f[i.id]?1:0;if(i.k==='loop')return Array.isArray(f.lp)?f.lp.length:0;return Math.max(0,+f[i.id]||0)}
+const isBad=r=>!!r&&ITEMS.some(i=>units(r,i)>0);
+const isOk=r=>!!r&&!!r.ok&&!isBad(r);
+const keadaan=r=>isBad(r)?'Rosak':isOk(r)?'OK':'Belum diisi';
+function faults(r){return ITEMS.filter(i=>units(r,i)>0).map(i=>i.k==='loop'?'Loop '+r.f.lp.join(', '):i.n+(i.k==='num'&&units(r,i)>1?' x'+units(r,i):''))}
+function stat(doc,list){
+ const o={n:list.length,ok:0,filled:0,bad:0,it:{},g:{}};
+ ITEMS.forEach(i=>o.it[i.id]={u:0,j:[]});GRP.forEach(([g])=>o.g[g]={u:0,j:new Set()});
+ const rows=(doc&&doc.rows)||{};
+ for(const j of list){const r=rows[j.id];if(!r)continue;
+  if(isOk(r))o.ok++;if(isBad(r))o.bad++;
+  for(const i of ITEMS){const u=units(r,i);if(u>0){o.it[i.id].u+=u;o.it[i.id].j.push(j.id);o.g[i.g].u+=u;o.g[i.g].j.add(j.id)}}}
+ o.filled=o.ok+o.bad;o.blank=o.n-o.filled;return o}
+
+/* ---------- local fallback ---------- */
+const lsKey=()=>'pm2:'+key(st.month,st.sub,st.pbt);
+function loadLocal(){try{const t=localStorage.getItem(lsKey());return t?JSON.parse(t):null}catch(e){return null}}
+function saveLocal(){try{localStorage.setItem(lsKey(),JSON.stringify(cur))}catch(e){}}
+
+function lamp(p){
+ $('#lr').setAttribute('fill',p===0?'#e0392b':'#3b1512');
+ $('#ly').setAttribute('fill',p>0&&p<1?'#f2a900':'#3b3010');
+ $('#lg').setAttribute('fill',p===1?'#19c060':'#0f3320')}
+
+/* ---------- picker ---------- */
+function renderPicker(){
+ $('#picker').innerHTML=SUB.map(s=>{
+  const ps=Object.keys(s.l);const tot=ps.reduce((a,p)=>a+listFor(s.k,p).length,0);
+  const dots=ps.map(p=>{const d=monthDocs[key(st.month,s.k,p)];const c=d?(d.submitted?'s':'d'):'';
+   return `<span><i class="dot ${c}"></i>${p}: ${d?(d.submitted?'Dihantar':'Draf'):'Belum mula'}</span>`}).join('<br>');
+  return `<button class="pk ${st.sub===s.k?'on':''}" data-k="${s.k}"><b>${esc(s.n)}</b><span>${ps.map(p=>`<span class="tag ${p}">${p}</span>`).join('')}</span><small>${tot} simpang</small><small>${dots}</small></button>`}).join('');
+ const s=st.sub&&subOf(st.sub);
+ $('#pbtsw').innerHTML=s&&Object.keys(s.l).length>1?Object.keys(s.l).map(p=>`<button data-p="${p}" class="${st.pbt===p?'on':''}">${p} · ${listFor(s.k,p).length} simpang</button>`).join(''):'';
+}
+
+/* ---------- form ---------- */
+function renderForm(){
+ const A=$('#formArea');
+ if(!st.sub){A.innerHTML='<div class="empty" style="margin-top:16px">Pilih nama syarikat anda di atas. Senarai simpang yang ditugaskan akan keluar secara automatik.</div>';lamp(null);return}
+ const s=subOf(st.sub),list=listFor(st.sub,st.pbt);
+ if(!local&&(!ready||!synced)){A.innerHTML=`<div class="empty" style="margin-top:16px">Memuatkan data ${esc(s.n)} (${st.pbt}) bagi ${monLabel(st.month)}…</div>`;lamp(null);return}
+ A.innerHTML=`
+ <div class="step"><i>2</i><h3>Tanda setiap simpang: OK, atau buka checklist untuk tanda kerosakan</h3></div>
+ <div class="head2" style="margin-top:0"><div><h2>${esc(s.n)} <span class="tag ${st.pbt}">${st.pbt}</span></h2>
+ <div class="note">${esc(PBTN[st.pbt])} · ${list.length} simpang · Laporan ${monLabel(st.month)}</div></div>
+ <div class="note" id="saveNote" aria-live="polite"></div></div>
+ ${local?`<div class="msg">Anda belum diberi akses simpan ke pelayan, jadi data disimpan dalam pelayar ini sahaja. Bila siap, tekan <b>Jana laporan penuh &amp; hantar</b> dan e-melkan ringkasan yang keluar kepada pegawai.</div>`:''}
+ ${cur.submitted?`<div class="msg good">Laporan ini telah dihantar${cur.submittedAt?' pada '+esc(new Date(cur.submittedAt).toLocaleString('ms-MY')):''}. Anda masih boleh membetulkan maklumat — perubahan disimpan automatik.</div>`:''}
+ <p class="note" style="margin:0 0 10px">Simpang yang tiada kerosakan: tick kotak <b>Simpang OK</b> sahaja — tak perlu buka checklist. Simpang yang ada kerosakan: tekan <b>Checklist</b> dan tanda item yang rosak.</p>
+ <div class="stats" id="stats"></div>
+ <div class="tools">
+  <input type="search" id="q" placeholder="Cari ID atau nama jalan" value="${esc(st.q)}" aria-label="Cari simpang">
+  <select id="filt" aria-label="Tapis"><option value="all">Semua simpang</option><option value="bad">Ada kerosakan</option><option value="empty">Belum diisi</option></select>
+  <button id="bulk">Tanda semua yang belum diisi sebagai OK</button>
+ </div>
+ <div class="scroll"><table id="jt"><thead><tr><th>No</th><th>ID</th><th>Persimpangan</th><th>Simpang OK</th><th>Kerosakan di tapak</th><th>Catatan</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="step"><i>3</i><h3>Jana laporan penuh dan hantar</h3></div>
+ <div class="foot" style="margin-top:0"><div><label for="by">Disediakan oleh (nama penyelia subkon)</label><br><input type="text" id="by" value="${esc(cur.by)}" placeholder="Nama penuh"></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="prev">Pratonton laporan</button><button class="go" id="submit">${cur.submitted?'Jana &amp; hantar semula':'Jana laporan penuh &amp; hantar'}</button></div></div>
+ <div id="after"></div>
+ <div id="rep"></div>`;
+ $('#filt').value=st.filt;
+ renderRows();renderStats();setNote();
+}
+function chipsHtml(r){const f=faults(r);return f.length?`<div class="chips">${f.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:(isOk(r)?'<span class="ok">Tiada kerosakan</span>':'<span class="mute">—</span>')}
+function rowHtml(j,i){
+ const r=cur.rows[j.id]||{},op=st.open.has(j.id);
+ let h=`<tr data-id="${esc(j.id)}" class="${isBad(r)?'bad':''}"><td class="mute">${i+1}</td><td class="id">${esc(j.id)}</td><td class="nm">${esc(j.n)}${j.z?` <span class="mute">${esc(j.z)}</span>`:''}${j.note?` <span class="mute">(${esc(j.note)})</span>`:''}</td>
+ <td><label class="okb ${isOk(r)?'on':''}"><input type="checkbox" data-ok="1" ${isOk(r)?'checked':''}> OK</label></td>
+ <td class="fc">${chipsHtml(r)}</td>
+ <td><input class="c" type="text" data-f="c" value="${esc(r.c||'')}" aria-label="Catatan ${esc(j.id)}"></td>
+ <td><button class="ex" data-ex="1" aria-expanded="${op}">${op?'Tutup':'Checklist'}</button></td></tr>`;
+ if(op)h+=detHtml(j,r);
+ return h}
+function stepper(id,v,lab){return `<label><span>${lab}</span><span class="stp"><button type="button" data-dec="${id}" aria-label="Kurang">−</button><input inputmode="numeric" data-n="${id}" value="${v||''}" placeholder="0" class="${v>0?'v':''}" aria-label="${esc(lab)}"><button type="button" data-inc="${id}" aria-label="Tambah">+</button></span></label>`}
+function detHtml(j,r){
+ const f=r.f||{},m=r.m||{},lp=f.lp||[],ln=+m.lpn||0;
+ const sec=s=>{
+  if(s.k==='chk'&&s.t.startsWith('1'))return `<div><h4>${s.t} — tanda yang rosak</h4>${s.it.map(([id,n])=>`<label class="ck"><input type="checkbox" data-c="${id}" ${f[id]?'checked':''}> ${n}</label>`).join('')}</div>`;
+  if(s.k==='num')return `<div><h4>${s.t} — bil. rosak</h4>${s.it.map(([id,n])=>stepper(id,f[id],n)).join('')}</div>`;
+  if(s.k==='loop')return `<div><h4>${s.t}</h4><label><span>Jumlah loop di simpang</span><select data-m="lpn" style="min-height:36px;padding:4px">${Array.from({length:15},(_,n)=>`<option value="${n||''}" ${ln===n?'selected':''}>${n||'—'}</option>`).join('')}</select></label>
+   <div class="note">Tanda nombor loop yang rosak:</div><div class="loops">${Array.from({length:14},(_,n)=>n+1).map(n=>`<label class="${ln&&n>ln?'dis':''}"><input type="checkbox" data-loop="${n}" ${lp.includes(n)?'checked':''}>${n}</label>`).join('')}</div></div>`;
+  return ''};
+ return `<tr class="det" data-for="${esc(j.id)}"><td colspan="7"><div class="dgrid">
+ ${SEC.map(sec).join('')}
+ </div><div class="dfoot"><button type="button" class="pri" data-done="1">Simpan &amp; tutup</button><button type="button" data-clear="1">Kosongkan kerosakan simpang ini</button></div></td></tr>`}
+function visible(){
+ const q=st.q.trim().toLowerCase();
+ return listFor(st.sub,st.pbt).map((j,i)=>[j,i]).filter(([j])=>{
+  const r=cur.rows[j.id];
+  if(q&&!(j.id.toLowerCase().includes(q)||j.n.toLowerCase().includes(q)))return false;
+  if(st.filt==='bad'&&!isBad(r))return false;
+  if(st.filt==='empty'&&(isOk(r)||isBad(r)))return false;return true})}
+function renderRows(){
+ const v=visible();
+ $('#tb').innerHTML=v.length?v.map(([j,i])=>rowHtml(j,i)).join(''):`<tr><td colspan="7" class="mute" style="padding:24px;text-align:center">Tiada simpang sepadan.</td></tr>`}
+function itemTable(o,showIds){
+ let h=`<div class="scroll"><table class="stack"><thead><tr><th>Item (borang PM)</th><th class="r">Unit rosak</th><th class="r">Bil. simpang</th>${showIds?'<th>Simpang terlibat</th>':''}</tr></thead><tbody>`;
+ SEC.forEach(s=>{h+=`<tr class="sec"><td colspan="${showIds?4:3}">${s.t}</td></tr>`;
+  s.it.forEach(([id,n])=>{const x=o.it[id];h+=`<tr><td>${n}</td><td class="r ${x.u?'hit':'z'}">${x.u}</td><td class="r ${x.u?'hit':'z'}">${x.j.length}</td>${showIds?`<td class="ids">${esc(x.j.join(', '))}</td>`:''}</tr>`})});
+ const tu=ITEMS.reduce((a,i)=>a+o.it[i.id].u,0);
+ return h+`<tr class="tot"><td>Jumlah semua item rosak</td><td class="r">${tu}</td><td class="r">${o.bad}</td>${showIds?'<td></td>':''}</tr></tbody></table></div>`}
+function renderStats(){
+ const list=listFor(st.sub,st.pbt),o=stat(cur,list),p=list.length?o.filled/list.length:0;
+ lamp(o.filled===0?0:(o.filled===list.length?1:Math.max(p,0.01)));
+ const el=$('#stats');if(!el)return;
+ el.innerHTML=`<div class="stat"><span class="num">${o.filled} / ${o.n}</span><span>simpang diisi · ${o.ok} OK · ${o.bad} ada kerosakan</span><div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i></div></div>`+
+ GRP.map(([g,l])=>`<div class="stat ${o.g[g].u?'hot':''}"><span class="num">${o.g[g].u}</span><span>${l}<br>${o.g[g].j.size} simpang</span></div>`).join('');
+ if($('#rep')&&$('#rep').dataset.on)showMyReport()}
+function setNote(t){const e=$('#saveNote');if(!e)return;
+ if(t){e.textContent=t;return}
+ e.textContent=local?'Draf disimpan dalam pelayar ini':(cur.updatedAt?'Disimpan automatik · '+new Date(cur.updatedAt).toLocaleString('ms-MY'):'Disimpan automatik bila anda isi')}
+
+/* ---------- edits & saving ---------- */
+function row(id){const r=cur.rows[id]||(cur.rows[id]={});r.f=r.f||{};r.m=r.m||{};return r}
+function touch(){dirty=true;cur.updatedAt=Date.now();cur.month=st.month;cur.subcon=st.sub;cur.pbt=st.pbt;setNote('Menyimpan…');clearTimeout(saveT);saveT=setTimeout(flush,1000);renderStats()}
+async function flush(){
+ clearTimeout(saveT);
+ if(local){saveLocal();dirty=false;setNote();return}
+ if(!cur)return;
+ if(saving){saveT=setTimeout(flush,600);return}
+ saving=true;dirty=false;const k=key(cur.month,cur.subcon,cur.pbt);const body=JSON.parse(JSON.stringify(cur));
+ try{await db.doc('pm/'+k).set(body);monthDocs[k]=body;setNote();renderPicker()}
+ catch(e){
+  if(e&&e.code==='invalid_argument'){local=true;saveLocal();renderForm()}
+  else if(e&&e.code==='quota_exceeded'){setNote('Ruang simpanan penuh — maklumkan pegawai')}
+  else{dirty=true;setNote('Gagal simpan, cuba semula…');saveT=setTimeout(flush,3000)}}
+ saving=false}
+function syncRow(id){
+ const tr=document.querySelector(`#tb tr[data-id="${CSS.escape(id)}"]`);if(!tr)return;const r=cur.rows[id]||{};
+ tr.querySelector('.fc').innerHTML=chipsHtml(r);tr.classList.toggle('bad',isBad(r));setOkBox(id)}
+function rid(t){const tr=t.closest('#tb tr');return tr&&(tr.dataset.id||tr.dataset.for)}
+function setOkBox(id){const tr=document.querySelector(`#tb tr[data-id="${CSS.escape(id)}"]`);if(!tr)return;const r=cur.rows[id],c=tr.querySelector('[data-ok]');c.checked=isOk(r);c.parentNode.classList.toggle('on',isOk(r))}
+
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){st.q=t.value;renderRows();return}
+ if(t.id==='by'){cur.by=t.value;touch();return}
+ if(t.id==='mail'||t.id==='impTxt')return;
+ const id=rid(t);if(!id)return;const r=row(id);if(!t.dataset.ok&&!t.dataset.f&&!t.dataset.m)r.ok=false;
+ if(t.dataset.ok){if(t.checked){r.ok=true;r.f={};st.open.delete(id);touch();renderRows()}else{r.ok=false;touch();syncRow(id);setOkBox(id)}return}
+ if(t.dataset.f){r[t.dataset.f]=t.value;touch();syncRow(id);return}
+ if(t.dataset.n){const v=parseInt(t.value,10);r.f[t.dataset.n]=Number.isFinite(v)&&v>0?v:0;if(t.value!==''&&!(v>=0))t.value='';t.classList.toggle('v',v>0);touch();syncRow(id);return}
+ if(t.dataset.c){r.f[t.dataset.c]=t.checked;touch();syncRow(id);return}
+ if(t.dataset.loop){const s=new Set(r.f.lp||[]),n=+t.dataset.loop;t.checked?s.add(n):s.delete(n);r.f.lp=[...s].sort((a,b)=>a-b);touch();syncRow(id);return}
+ if(t.dataset.m){r.m[t.dataset.m]=t.value;touch();
+  if(t.dataset.m==='lpn'){const ln=+t.value||0;t.closest('td').querySelectorAll('.loops label').forEach((l,i)=>l.classList.toggle('dis',ln&&i+1>ln))}}
+});
+document.addEventListener('change',e=>{
+ if(e.target.id==='filt'){st.filt=e.target.value;renderRows()}
+ if(e.target.id==='mon'&&e.target.value){if(dirty)flush();st.month=e.target.value;subscribe();openDoc()}
+ if(e.target.id==='sf'){renderSummary()}
+ if(e.target.dataset&&e.target.dataset.m==='lpn'){}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){if(dirty)flush();const s=subOf(b.dataset.k);location.hash=s.k+(Object.keys(s.l).length>1?'-'+Object.keys(s.l)[0].toLowerCase():'');return}
+ if(b.dataset.p){if(dirty)flush();location.hash=st.sub+'-'+b.dataset.p.toLowerCase();return}
+ if(b.dataset.inc||b.dataset.dec){const id=rid(b),r=row(id),k=b.dataset.inc||b.dataset.dec;r.ok=false;r.f[k]=Math.max(0,(+r.f[k]||0)+(b.dataset.inc?1:-1));
+  const inp=b.parentNode.querySelector('input');inp.value=r.f[k]||'';inp.classList.toggle('v',r.f[k]>0);touch();syncRow(id);return}
+ if(b.dataset.ex||b.dataset.done){const id=rid(b);st.open.has(id)?st.open.delete(id):st.open.add(id);renderRows();
+  if(b.dataset.done){const tr=document.querySelector(`#tb tr[data-id="${CSS.escape(id)}"]`);if(tr)tr.scrollIntoView({block:'nearest'})}return}
+ if(b.dataset.clear){const id=rid(b),r=row(id);r.f={};touch();renderRows();return}
+ if(b.id==='bulk'){let n=0;for(const j of listFor(st.sub,st.pbt)){const r=cur.rows[j.id];if(!isOk(r)&&!isBad(r)){row(j.id).ok=true;n++}}
+  if(n){touch();renderRows()}$('#after').innerHTML=`<div class="msg good">${n} simpang ditanda OK. Simpang yang ada kerosakan tidak diubah.</div>`;return}
+ if(b.id==='prev'){showMyReport();$('#rep').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.id==='submit'){submitFlow(false);return}
+ if(b.id==='subGo'){submitFlow(true);return}
+ if(b.id==='subBack'){$('#after').innerHTML='';return}
+ if(b.dataset.pdf){reportPdf(b.dataset.pdf==='me'?myReport():allR,b);return}
+ if(b.id==='allRep'){const pf=$('#rp').value;allR=buildReport(combos().filter(([s,p])=>pf==='all'||pf===p).map(([s,p])=>({s,p,d:monthDocs[key(st.month,s.k,p)]})),'');$('#allOut').innerHTML=`<div class="head2"><span></span><button class="pri" data-pdf="all">Muat turun PDF</button></div>`+reportHtml(allR);return}
+ if(b.id==='cp'){copyText($('#shareTxt').value,b,'#shareTxt');return}
+ if(b.id==='csv'){exportCsv();return}
+ if(b.id==='imp'){doImport();return}
+ if(b.id==='saveMail'){saveMail(b);return}
+});
+function submitFlow(force){
+ const list=listFor(st.sub,st.pbt),o=stat(cur,list),miss=o.blank;
+ if(!cur.by.trim()){$('#after').innerHTML='<div class="msg">Sila isi nama penyelia di ruangan <b>Disediakan oleh</b> sebelum hantar.</div>';$('#by').focus();return}
+ if(miss&&!force){$('#after').innerHTML=`<div class="msg">${miss} simpang belum diisi (belum tanda OK atau kerosakan). Hantar juga?<br><button class="go" id="subGo">Ya, hantar</button><button id="subBack">Kembali isi</button></div>`;return}
+ cur.submitted=true;cur.submittedAt=Date.now();touch();flush();renderForm();showShare(true);showMyReport();$('#after').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- full report ---------- */
+function buildReport(parts,by){
+ const multi=parts.length>1;
+ const R={multi,month:st.month,parts,by:by||'',tot:{n:0,ok:0,blank:0,bad:0,u:0},items:{},bad:[],nd:[],per:[]};
+ ITEMS.forEach(i=>R.items[i.id]={u:0,j:[]});
+ parts.forEach(({s,p,d})=>{const list=listFor(s.k,p),o=stat(d,list),rows=(d&&d.rows)||{};
+  R.tot.n+=o.n;R.tot.ok+=o.ok;R.tot.blank+=o.blank;R.tot.bad+=o.bad;
+  let pu=0;ITEMS.forEach(i=>{R.items[i.id].u+=o.it[i.id].u;pu+=o.it[i.id].u;o.it[i.id].j.forEach(id=>R.items[i.id].j.push(multi?p+' '+id:id))});R.tot.u+=pu;
+  R.per.push({s,p,d,n:o.n,ok:o.ok,blank:o.blank,bad:o.bad,u:pu});
+  list.forEach(j=>{const r=rows[j.id];if(isBad(r))R.bad.push({p,sub:s.n,id:j.id,n:j.n,f:faults(r).join('; '),c:r.c||''});
+   if(!isOk(r)&&!isBad(r))R.nd.push({p,sub:s.n,id:j.id,n:j.n,c:(r&&r.c)||''})})});
+ R.title=multi?'Semua subkontraktor':parts[0].s.n;
+ R.pbt=[...new Set(parts.map(x=>x.p))].join(', ');
+ return R}
+const rosakItems=R=>ITEMS.filter(i=>R.items[i.id].u>0);
+function reportHtml(R){
+ const ri=rosakItems(R),M=R.multi;
+ return `<div class="doc">
+ <div class="dh"><div><b>LAPORAN RINGKASAN PREVENTIVE MAINTENANCE</b><br>Lampu Isyarat · ${esc(monLabel(R.month))}</div><div class="dm">Subkon: <b>${esc(R.title)}</b><br>PBT: <b>${esc(R.pbt)}</b>${R.by?`<br>Disediakan oleh: <b>${esc(R.by)}</b>`:''}</div></div>
+ <div class="kpi" style="margin:14px 0"><div><span class="num">${R.tot.n}</span><span>jumlah simpang</span></div><div><span class="num" style="color:var(--grn)">${R.tot.ok}</span><span>simpang OK</span></div><div><span class="num" style="${R.tot.bad?'color:var(--red)':''}">${R.tot.bad}</span><span>simpang ada kerosakan</span></div><div><span class="num" style="${R.tot.u?'color:var(--red)':''}">${R.tot.u}</span><span>jumlah item rosak</span></div></div>
+ ${M?`<h4>Ringkasan mengikut subkon</h4><div class="scroll"><table class="stack"><thead><tr><th>Subkon</th><th>PBT</th><th class="r">Simpang OK</th><th class="r">Simpang rosak</th><th class="r">Item rosak</th><th>Status</th></tr></thead><tbody>${R.per.map(x=>`<tr><td>${esc(x.s.n)}</td><td><span class="tag ${x.p}">${x.p}</span></td><td class="r">${x.ok} / ${x.n}</td><td class="r">${x.bad}</td><td class="r">${x.u}</td><td>${x.d?(x.d.submitted?'Dihantar':'Draf'):'Belum mula'}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <h4>A. Ringkasan kerosakan</h4>
+ ${ri.length?`<div class="scroll"><table class="stack"><thead><tr><th>Bahagian</th><th>Item rosak</th><th class="r">Unit</th><th class="r">Simpang</th><th>Simpang terlibat</th></tr></thead><tbody>${ri.map(i=>`<tr><td class="mute">${esc(i.s)}</td><td><b>${esc(i.n)}</b></td><td class="r hit">${R.items[i.id].u}</td><td class="r">${R.items[i.id].j.length}</td><td class="ids">${esc(R.items[i.id].j.join(', '))}</td></tr>`).join('')}<tr class="tot"><td></td><td>Jumlah</td><td class="r">${R.tot.u}</td><td class="r">${R.tot.bad}</td><td></td></tr></tbody></table></div>`:'<p class="ok">Tiada kerosakan direkodkan.</p>'}
+ <h4>B. Senarai simpang ada kerosakan (${R.bad.length})</h4>
+ ${R.bad.length?`<div class="scroll"><table class="stack"><thead><tr><th>Bil</th>${M?'<th>PBT</th><th>Subkon</th>':''}<th>ID</th><th>Persimpangan</th><th>Kerosakan</th><th>Catatan</th></tr></thead><tbody>${R.bad.map((b,i)=>`<tr><td>${i+1}</td>${M?`<td>${b.p}</td><td>${esc(b.sub)}</td>`:''}<td><b>${esc(b.id)}</b></td><td>${esc(b.n)}</td><td>${esc(b.f)}</td><td>${esc(b.c)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="ok">Tiada.</p>'}
+ ${R.nd.length?`<h4>C. Simpang belum diisi (${R.nd.length})</h4><p class="ids" style="max-width:none">${R.nd.map(x=>esc((M?x.p+' ':'')+x.id)).join(', ')}</p>`:''}
+ </div>`}
+function reportText(R,withCode){
+ const ri=rosakItems(R);
+ let t=`LAPORAN RINGKASAN PM LAMPU ISYARAT - ${monLabel(R.month)}\nSubkon: ${R.title}\nPBT: ${R.pbt}\n\nJumlah simpang: ${R.tot.n}\nSimpang OK: ${R.tot.ok}\nSimpang ada kerosakan: ${R.tot.bad}\nJumlah item rosak: ${R.tot.u}\n\nRINGKASAN KEROSAKAN:\n`;
+ t+=ri.length?ri.map(i=>`- ${i.n}: ${R.items[i.id].u} unit (${R.items[i.id].j.join(', ')})`).join('\n'):'- Tiada kerosakan';
+ if(R.nd.length)t+=`\n\nSimpang belum diisi: ${R.nd.map(x=>x.id).join(', ')}`;
+ t+=`\n\nLaporan penuh (PDF) dilampirkan.\nDisediakan oleh: ${R.by||'-'}\n`;
+ if(withCode&&cur)t+=`\nKod import (untuk pegawai, jangan ubah):\nPM2:${btoa(unescape(encodeURIComponent(JSON.stringify(cur))))}\n`;
+ return t}
+const loadScript=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function reportPdf(R,btn){
+ const old=btn.textContent;btn.textContent='Menyediakan PDF…';btn.disabled=true;
+ try{
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=R.multi,cl=v=>String(v??'').replace(/[^\x20-\x7E -ÿ]/g,'-');
+  const head={fillColor:[27,30,34],textColor:255,fontStyle:'bold'},base={fontSize:9,cellPadding:1.8,lineColor:[210,212,215],lineWidth:.1};
+  doc.setFillColor(27,30,34);doc.rect(0,0,W,26,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(15);
+  doc.text('LAPORAN RINGKASAN PREVENTIVE MAINTENANCE',14,12);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('Lampu Isyarat - '+monLabel(R.month),14,19);
+  doc.setTextColor(20);
+  doc.autoTable({startY:32,theme:'plain',styles:{fontSize:10,cellPadding:1},columnStyles:{0:{fontStyle:'bold',cellWidth:40}},body:[['Subkontraktor',cl(R.title)],['PBT',cl(R.parts.map(x=>x.p+' - '+PBTN[x.p]).filter((v,i,a)=>a.indexOf(v)===i).join('; '))],['Bulan',monLabel(R.month)],['Tarikh laporan',new Date().toLocaleDateString('ms-MY')],['Disediakan oleh',cl(R.by||'-')]]});
+  doc.autoTable({startY:doc.lastAutoTable.finalY+4,theme:'grid',styles:{...base,fontSize:10,halign:'center'},headStyles:head,head:[['Jumlah simpang','Simpang OK','Simpang ada kerosakan','Belum diisi','Jumlah item rosak']],body:[[R.tot.n,R.tot.ok,R.tot.bad,R.tot.blank,R.tot.u]]});
+  const h=(t)=>{let y=doc.lastAutoTable.finalY+9;if(y>270){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.text(t,14,y);return y+2};
+  if(M){const y=h('Ringkasan mengikut subkontraktor');doc.autoTable({startY:y,theme:'grid',styles:base,headStyles:head,head:[['Subkon','PBT','Simpang OK','Simpang rosak','Item rosak','Status']],body:R.per.map(x=>[cl(x.s.n),x.p,x.ok+' / '+x.n,x.bad,x.u,x.d?(x.d.submitted?'Dihantar':'Draf'):'Belum mula'])})}
+  const ri=rosakItems(R);let y=h('A. Ringkasan kerosakan mengikut item');
+  doc.autoTable({startY:y,theme:'grid',styles:base,headStyles:head,columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{cellWidth:70}},head:[['Bahagian','Item rosak','Unit','Simpang','Simpang terlibat']],
+   body:ri.length?[...ri.map(i=>[cl(i.s),cl(i.n),R.items[i.id].u,R.items[i.id].j.length,cl(R.items[i.id].j.join(', '))]),[{content:'Jumlah',colSpan:2,styles:{fontStyle:'bold'}},{content:R.tot.u,styles:{fontStyle:'bold',halign:'right'}},{content:R.tot.bad,styles:{fontStyle:'bold',halign:'right'}},'']]:[[{content:'Tiada kerosakan direkodkan.',colSpan:5}]]});
+  y=h(`B. Senarai simpang ada kerosakan (${R.bad.length})`);
+  doc.autoTable({startY:y,theme:'grid',styles:base,headStyles:head,head:[['Bil',...(M?['PBT','Subkon']:[]),'ID','Persimpangan','Kerosakan','Catatan']],
+   body:R.bad.length?R.bad.map((b,i)=>[i+1,...(M?[b.p,cl(b.sub)]:[]),b.id,cl(b.n),cl(b.f),cl(b.c)]):[[{content:'Tiada.',colSpan:M?7:5}]]});
+  if(R.nd.length){y=h(`C. Simpang belum diisi (${R.nd.length})`);
+   doc.autoTable({startY:y,theme:'grid',styles:base,headStyles:head,head:[['Bil',...(M?['PBT','Subkon']:[]),'ID','Persimpangan','Catatan']],body:R.nd.map((x,i)=>[i+1,...(M?[x.p,cl(x.sub)]:[]),x.id,cl(x.n),cl(x.c)])})}
+  y=doc.lastAutoTable.finalY+22;if(y>265){doc.addPage();y=40}
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.line(14,y,84,y);doc.line(120,y,190,y);
+  doc.text('Disediakan oleh: '+cl(R.by||''),14,y+5);doc.text('Disemak oleh:',120,y+5);doc.text('Tarikh:',14,y+11);doc.text('Tarikh:',120,y+11);
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`Laporan PM Lampu Isyarat - ${monLabel(R.month)} - ${cl(R.title)}`,14,290);doc.text(`Muka ${i} / ${n}`,196,290,{align:'right'})}
+  const fn=`Laporan PM ${R.month} ${R.title.replace(/[^A-Za-z0-9 ]/g,'')} ${R.pbt.replace(/[^A-Z,]/g,'').replace(/,/g,'-')}.pdf`;
+  const dl=await claude.use('downloads');if(!dl)throw {code:'unavailable'};
+  await dl.save({filename:fn,data:doc.output('blob')});btn.textContent='PDF dimuat turun ✓'}
+ catch(e){btn.textContent=e&&e.code==='declined'?old:'PDF tidak dapat dimuat turun di sini';}
+ btn.disabled=false;setTimeout(()=>{if(btn.isConnected)btn.textContent=old},4000)}
+let curR=null,allR=null;
+function myReport(){return buildReport([{s:subOf(st.sub),p:st.pbt,d:cur}],cur.by)}
+function showMyReport(){
+ const el=$('#rep');if(!el)return;el.dataset.on='1';curR=myReport();
+ el.innerHTML=`<div class="head2"><h3 style="margin:0">Laporan penuh — ${esc(subOf(st.sub).n)} (${st.pbt})</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-pdf="me">Muat turun PDF</button></div></div>${reportHtml(curR)}`}
+function showShare(justSent){
+ const R=myReport(),mail=cfg.email||'',subj=`Laporan PM Lampu Isyarat ${monLabel(st.month)} - ${subOf(st.sub).n} (${st.pbt})`,body=reportText(R,false);
+ const href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body.slice(0,1800));
+ $('#after').innerHTML=`<div class="msg good">${justSent?'<b>Laporan telah dihantar ke sistem.</b><br>':''}Langkah terakhir: tekan <b>Muat turun PDF</b> di bawah, kemudian e-melkan PDF itu kepada pegawai${mail?` di <b>${esc(mail)}</b>`:''} bersama teks ini.<br><b>Tajuk e-mel:</b> ${esc(subj)}
+ <textarea id="shareTxt" readonly style="min-height:160px">${esc(reportText(R,local))}</textarea>
+ <button class="pri" data-pdf="me">Muat turun PDF</button><button id="cp">Salin teks</button><a class="btn" href="${esc(href)}" target="_blank" rel="noopener">Buka e-mel</a></div>`}
+async function copyText(t,b,sel){try{await navigator.clipboard.writeText(t);b.textContent='Disalin ✓'}catch(e){const a=$(sel);if(a){a.focus();a.select()}b.textContent='Tekan Ctrl+C untuk salin'}}
+
+
+/* ---------- summary ---------- */
+function combos(){const a=[];SUB.forEach(s=>Object.keys(s.l).forEach(p=>a.push([s,p])));return a}
+function renderSummary(){
+ const V=$('#vSum'),pf=($('#sf')||{}).value||'all';
+ const C=combos().map(([s,p])=>{const d=monthDocs[key(st.month,s.k,p)];return {s,p,d,o:stat(d,listFor(s.k,p))}});
+ const all={n:0,ok:0,sent:0,bad:0,g:{},it:{}};GRP.forEach(([g])=>all.g[g]=0);ITEMS.forEach(i=>all.it[i.id]={u:0,j:0});
+ C.forEach(c=>{all.n+=c.o.n;all.ok+=c.o.ok;all.bad+=c.o.bad;if(c.d&&c.d.submitted)all.sent++;GRP.forEach(([g])=>all.g[g]+=c.o.g[g].u);ITEMS.forEach(i=>{all.it[i.id].u+=c.o.it[i.id].u;all.it[i.id].j+=c.o.it[i.id].j.length})});
+ const short=c=>`${esc(c.s.n.split(' ')[0])}<br><span class="tag ${c.p}">${c.p}</span>`;
+ let mx=`<div class="scroll"><table style="min-width:900px"><thead><tr><th>Item (borang PM)</th>${C.map(c=>`<th class="r">${short(c)}</th>`).join('')}<th class="r">Jumlah unit</th><th class="r">Simpang</th></tr></thead><tbody>`;
+ SEC.forEach(sec=>{mx+=`<tr class="sec"><td colspan="${C.length+3}">${sec.t}</td></tr>`;
+  sec.it.forEach(([id,n])=>{mx+=`<tr><td>${n}</td>${C.map(c=>{const u=c.o.it[id].u;return `<td class="r ${u?'hit':'z'}">${c.d?u:'–'}</td>`}).join('')}<td class="r ${all.it[id].u?'hit':'z'}"><b>${all.it[id].u}</b></td><td class="r">${all.it[id].j}</td></tr>`})});
+ mx+=`<tr class="tot"><td>Simpang ada kerosakan</td>${C.map(c=>`<td class="r">${c.d?c.o.bad:'–'}</td>`).join('')}<td class="r">${all.bad}</td><td></td></tr></tbody></table></div>`;
+ const bad=[];
+ C.forEach(c=>{if(pf!=='all'&&pf!==c.p||!c.d)return;listFor(c.s.k,c.p).forEach(j=>{const r=(c.d.rows||{})[j.id];if(isBad(r))bad.push([c,j,r])})});
+ V.innerHTML=`<h2 style="margin-top:22px">Ringkasan ${monLabel(st.month)}</h2><p class="note">Semua laporan subkon dikumpul secara langsung — kemas kini sendiri bila subkon mengisi.</p>
+ <div class="kpi"><div><span class="num">${all.ok} / ${all.n}</span><span>simpang OK</span></div><div><span class="num">${all.sent} / ${C.length}</span><span>laporan dihantar</span></div><div><span class="num" style="${all.bad?'color:var(--red)':''}">${all.bad}</span><span>simpang ada kerosakan</span></div>
+ ${GRP.map(([g,l])=>`<div><span class="num" style="${all.g[g]?'color:var(--red)':''}">${all.g[g]}</span><span>${l}</span></div>`).join('')}</div>
+ <section><h3>Status laporan subkon</h3><div class="scroll"><table class="stack"><thead><tr><th>Subkon</th><th>PBT</th><th>Status</th><th class="r">Simpang OK</th><th class="r">Simpang rosak</th><th class="r">Belum diisi</th><th>Disediakan oleh</th><th></th></tr></thead><tbody>
+ ${C.map(c=>`<tr><td><b>${esc(c.s.n)}</b></td><td><span class="tag ${c.p}">${c.p}</span></td><td>${c.d?(c.d.submitted?'<span class="st s">Dihantar</span>':'<span class="st d">Draf</span>'):'<span class="st n">Belum mula</span>'}</td><td class="r">${c.o.ok} / ${c.o.n}</td><td class="r">${c.o.bad}</td><td class="r">${c.o.blank}</td><td>${c.d&&c.d.by?esc(c.d.by):''}</td><td><a class="lk" href="#${c.s.k}${Object.keys(c.s.l).length>1?'-'+c.p.toLowerCase():''}">Buka</a></td></tr>`).join('')}</tbody></table></div></section>
+ <section><h3>Kerosakan mengikut item borang PM</h3><p class="note" style="margin-top:0">Unit rosak bagi setiap item, mengikut subkon. “–” bermaksud subkon belum mula isi.</p>${mx}</section>
+ <section><div class="head2" style="margin-top:0"><h3>Senarai simpang ada kerosakan (${bad.length})</h3>
+ <select id="sf" aria-label="Tapis PBT"><option value="all">Semua PBT</option>${Object.keys(PBTN).map(p=>`<option ${pf===p?'selected':''}>${p}</option>`).join('')}</select></div>
+ ${bad.length?`<div class="scroll"><table class="stack"><thead><tr><th>PBT</th><th>Subkon</th><th>ID</th><th>Persimpangan</th><th>Kerosakan</th><th>Catatan</th></tr></thead><tbody>${bad.map(([c,j,r])=>`<tr><td><span class="tag ${c.p}">${c.p}</span></td><td>${esc(c.s.n)}</td><td><b>${esc(j.id)}</b></td><td>${esc(j.n)}</td><td>${chipsHtml(r)}</td><td>${esc(r.c||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada kerosakan direkodkan setakat ini.</div>'}</section>
+ <section><h3>Laporan penuh (semua subkon)</h3><p class="note">Satu laporan gabungan: jumlah setiap item rosak dan senarai simpang terlibat, boleh dimuat turun sebagai PDF.</p><div class="set"><select id="rp" aria-label="PBT laporan"><option value="all">Semua PBT</option>${Object.keys(PBTN).map(p=>`<option>${p}</option>`).join('')}</select><button class="go" id="allRep">Jana laporan penuh</button></div><div id="allOut" style="margin-top:12px"></div></section>
+ <section><h3>Eksport ke Excel</h3><p class="note">Satu baris bagi setiap simpang, satu lajur bagi setiap item borang PM (CSV, boleh dibuka dengan Excel).</p><button class="pri" id="csv">Muat turun CSV</button><div id="csvOut"></div></section>
+ ${!local&&db?`<section><h3>Tetapan e-mel</h3><p class="note">E-mel anda untuk butang “Buka e-mel” subkon.</p><div class="set"><input type="email" id="mail" value="${esc(cfg.email||'')}" placeholder="nama@syarikat.com"><button id="saveMail">Simpan</button></div></section>
+ <section><h3>Import laporan dari e-mel</h3><p class="note">Untuk subkon yang tiada akses simpan: tampal teks e-mel mereka (mengandungi “PM2:”).</p><textarea id="impTxt" placeholder="Tampal teks di sini" style="min-height:120px"></textarea><button id="imp" style="margin-top:8px">Import</button><div id="impOut"></div></section>`:''}`;
+}
+function csvData(){
+ const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const head=['Bulan','PBT','Subkon','ID','Persimpangan','Keadaan',...ITEMS.map(i=>i.id==='lp'?'Loop rosak (bil.)':i.n),'Loop rosak (no.)','Jumlah loop','Catatan','Disediakan oleh','Dihantar'];
+ const out=[head.map(q).join(',')];
+ combos().forEach(([s,p])=>{const d=monthDocs[key(st.month,s.k,p)]||{};listFor(s.k,p).forEach(j=>{const r=(d.rows||{})[j.id]||{},m=r.m||{};
+  out.push([st.month,p,s.n,j.id,j.n,keadaan((d.rows||{})[j.id]),...ITEMS.map(i=>units(r,i)||''),((r.f||{}).lp||[]).join(' '),m.lpn||'',r.c||'',d.by||'',d.submitted?'Ya':'Tidak'].map(q).join(','))})});
+ return '﻿'+out.join('\r\n')}
+async function exportCsv(){
+ const data=csvData(),fn=`PM_Lampu_Isyarat_${st.month}.csv`;
+ try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:fn,data});return}}catch(e){}
+ $('#csvOut').innerHTML=`<p class="note">Muat turun tidak tersedia di sini — salin teks di bawah dan tampal ke Excel.</p><textarea id="csvTxt" readonly>${esc(data)}</textarea>`}
+async function saveMail(b){const v=$('#mail').value.trim();try{await db.doc('config/settings').set({email:v});b.textContent='Disimpan ✓'}catch(e){b.textContent='Gagal simpan'}}
+async function doImport(){
+ const t=$('#impTxt').value.replace(/\s+/g,''),m=t.match(/PM2:([A-Za-z0-9+/=]+)/),out=$('#impOut');
+ if(!m){out.innerHTML='<div class="msg">Kod “PM2:” tidak dijumpai dalam teks.</div>';return}
+ let d;try{d=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){out.innerHTML='<div class="msg">Kod rosak — minta subkon salin semula.</div>';return}
+ const s=SUB.find(x=>x.k===d.subcon);
+ if(!s||!s.l[d.pbt]||!/^\d{4}-\d{2}$/.test(d.month||'')||!d.rows||typeof d.rows!=='object'){out.innerHTML='<div class="msg">Kod tidak sah.</div>';return}
+ const clean={month:d.month,subcon:d.subcon,pbt:d.pbt,rows:d.rows,by:String(d.by||''),submitted:!!d.submitted,submittedAt:d.submittedAt||Date.now(),updatedAt:Date.now(),imported:true};
+ try{await db.doc('pm/'+key(d.month,d.subcon,d.pbt)).set(clean);out.innerHTML=`<div class="msg good">Laporan ${esc(s.n)} (${d.pbt}) bagi ${monLabel(d.month)} telah diimport.</div>`;$('#impTxt').value=''}
+ catch(e){out.innerHTML='<div class="msg">Gagal import — anda mungkin tiada akses simpan.</div>'}}
+
+/* ---------- data ---------- */
+function subscribe(){
+ if(unsub){unsub();unsub=null}monthDocs={};synced=false;
+ if(!db||local){renderAll();return}
+ if(!unsubCfg)unsubCfg=db.doc('config/settings').onSnapshot(s=>{cfg=s.exists?(s.data()||{}):{}},()=>{});
+ clearTimeout(loadT);loadT=setTimeout(()=>{if(!synced){const e=$('#formArea .empty');if(e)e.textContent='Belum dapat sambung ke pelayan. Semak internet anda — halaman akan cuba lagi sendiri.'}},10000);
+ unsub=db.collection('pm').where('month','==',st.month).onSnapshot(snap=>{
+  const was=synced;if(!snap.metadata.fromCache){synced=true;clearTimeout(loadT)}const first=!was&&synced;
+  const m={};snap.docs.forEach(d=>{if(d.exists)m[d.id]=d.data()});monthDocs=m;
+  if(st.sub&&(first||(!dirty&&!saving))){const d=monthDocs[key(st.month,st.sub,st.pbt)];const next=d?JSON.parse(JSON.stringify(d)):blank();
+   const focused=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#formArea');
+   if(first||(JSON.stringify(next)!==JSON.stringify(cur)&&!focused)){cur=next;if(st.view==='borang')renderForm()}}
+  renderPicker();if(st.view==='ringkasan')renderSummary();
+ },err=>{clearTimeout(loadT);setNote('Sambungan pelayan terputus — muat semula halaman')})}
+function openDoc(){
+ if(!st.sub){cur=null;renderForm();return}
+ if(local){cur=loadLocal()||blank()}
+ else{const d=monthDocs[key(st.month,st.sub,st.pbt)];cur=d?JSON.parse(JSON.stringify(d)):blank()}
+ if(st.view==='borang')renderForm()}
+function renderAll(){renderPicker();if(st.view==='ringkasan')renderSummary();else renderForm()}
+
+/* ---------- routing ---------- */
+function route(){
+ const h=location.hash.slice(1);
+ if(h==='ringkasan'){st.view='ringkasan'}
+ else{st.view='borang';const [k,p]=h.split('-');const s=subOf(k);
+  if(s){const ps=Object.keys(s.l);const P=(p||'').toUpperCase(),np=ps.includes(P)?P:ps[0];
+   if(st.sub!==k||st.pbt!==np){if(dirty)flush();st.sub=k;st.pbt=np;st.q='';st.filt='all';st.open.clear();openDoc()}}}
+ $('#vForm').hidden=st.view!=='borang';$('#vSum').hidden=st.view!=='ringkasan';
+ $('#tb1').classList.toggle('on',st.view==='borang');$('#tb2').classList.toggle('on',st.view==='ringkasan');
+ renderPicker();if(st.view==='ringkasan')renderSummary();else if(!st.sub)renderForm()}
+window.addEventListener('hashchange',route);
+window.addEventListener('beforeunload',()=>{if(dirty)flush()});
+
+$('#mon').value=st.month;
+route();
+(async()=>{
+ try{if(window.claude&&claude.use){db=await claude.use('db');user=await claude.use('user')}}catch(e){}
+ if(user){try{canWrite=await user.can('data.write')}catch(e){}}
+ if(!db||canWrite===false)local=true;
+ ready=true;subscribe();openDoc();route();
+})();
+}
+</script>
+</body>
+</html>
